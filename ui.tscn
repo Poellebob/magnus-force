@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://52advj25csr4"]
+[gd_scene format=3 uid="uid://52advj25csr4"]
 
 [ext_resource type="FontFile" uid="uid://bpedw4gcly2jk" path="res://fonts/CommitMonoNerdFontMono-Bold.otf" id="1_fyqef"]
 
@@ -14,6 +14,7 @@ script/source = "extends CanvasLayer
 @onready var C_w_text: LineEdit = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer2/LineEdit
 @onready var m_text: LineEdit = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3/LineEdit
 @onready var p_luft_text: LineEdit = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4/LineEdit
+@onready var ohmega_text: LineEdit = $Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/LineEdit
 @onready var save: Button = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/Save
 @onready var load: Button = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/Load
 @onready var mode_switch: MenuButton = $Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/MenuButton
@@ -29,6 +30,7 @@ var A
 var C_w
 var m
 var p_luft
+var ohmega
 var input_type: int
 var xend: float
 
@@ -41,6 +43,7 @@ signal A_change(A: float)
 signal C_w_change(C_w: float)
 signal m_change(m: float)
 signal p_lift_change(p_lift: float)
+signal ohmega_change(ohmega: float)
 signal xend_change(xend: float)
 
 var playing: bool = false
@@ -141,6 +144,10 @@ func _C_w_submitted(new_text: String) -> void:
 		var C_w = float(new_text)
 		C_w_change.emit(C_w)
 
+func _on_ohmega_submitted(new_text: String) -> void:
+	if new_text.is_valid_float():
+		var ohmega = float(new_text)
+		ohmega_change.emit(ohmega)
 
 func _on_C_w_edit_focus_exited() -> void:
 	if C_w_text.text.is_valid_float():
@@ -171,6 +178,10 @@ func _on_p_lift_edit_focus_exited() -> void:
 		if float(p_luft_text.text) != p_luft:
 			_p_lift_submitted(p_luft_text.text)
 
+func _on_ohmega_focus_exited() -> void:
+	if ohmega_text.text.is_valid_float():
+		if float(ohmega_text.text) != ohmega:
+			_on_ohmega_submitted(ohmega_text.text)
 
 func _on_stop_pressed() -> void:
 	playing = false
@@ -209,10 +220,10 @@ func _on_mode_switch_id_pressed(id: int) -> void:
 			xend_change.emit(xend)
 "
 
-[node name="CanvasLayer" type="CanvasLayer"]
+[node name="CanvasLayer" type="CanvasLayer" unique_id=1670539819]
 script = SubResource("GDScript_xb563")
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="Control" parent="." unique_id=777126435]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -220,7 +231,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Control" unique_id=359361437]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -228,11 +239,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Control" type="Control" parent="Control/VBoxContainer"]
+[node name="Control" type="Control" parent="Control/VBoxContainer" unique_id=1390144721]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/Control"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/Control" unique_id=915916257]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -240,219 +251,221 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer"]
+[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer" unique_id=629076203]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer" unique_id=1572280182]
 visible = false
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer" unique_id=279128877]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1899160636]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="Label" type="Label" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=698887290]
 layout_mode = 2
 text = "A[m²]="
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=661368162]
 layout_mode = 2
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer" unique_id=47949748]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=248344839]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="Label" type="Label" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=515964507]
 layout_mode = 2
 text = "C_w="
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=14325149]
 layout_mode = 2
 
-[node name="HBoxContainer3" type="HBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer"]
+[node name="HBoxContainer3" type="HBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer" unique_id=1638043801]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3"]
+[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3" unique_id=1694674538]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3"]
+[node name="Label" type="Label" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3" unique_id=1806354001]
 layout_mode = 2
 text = "m[g]="
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3"]
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3" unique_id=1829064357]
 layout_mode = 2
 
-[node name="HBoxContainer4" type="HBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer"]
+[node name="HBoxContainer4" type="HBoxContainer" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer" unique_id=858731240]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4"]
+[node name="Control" type="Control" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4" unique_id=1680968471]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4"]
+[node name="Label" type="Label" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4" unique_id=1072296005]
 layout_mode = 2
 text = "p_luft[kg/m³]="
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4"]
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4" unique_id=1920812954]
 layout_mode = 2
 
-[node name="Save" type="Button" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer"]
+[node name="Save" type="Button" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer" unique_id=2040607960]
 layout_mode = 2
 text = "save"
 
-[node name="Load" type="Button" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer"]
+[node name="Load" type="Button" parent="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer" unique_id=2049760797]
 layout_mode = 2
 text = "load"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer" unique_id=1162194355]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/VBoxContainer/HBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/VBoxContainer/HBoxContainer" unique_id=225016940]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=711082802]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=116786517]
+layout_mode = 2
+text = "x[m]= "
+
+[node name="x" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1607747160]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=789851088]
+layout_mode = 2
+text = "y[m]= "
+
+[node name="y" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=261038081]
+layout_mode = 2
+
+[node name="Label3" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=287827208]
+layout_mode = 2
+text = "vx[m/s]= "
+
+[node name="vx" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1945925122]
+layout_mode = 2
+
+[node name="Label4" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1671210139]
+layout_mode = 2
+text = "vy[m/s]= "
+
+[node name="vy" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1256109971]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1474004632]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label5" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1915527056]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.753511, 0, 0.00318683, 1)
+
+[node name="Control2" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1652061300]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+
+[node name="Label6" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=469418077]
+layout_mode = 2
+text = "ohmega[rad]"
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=2007840086]
+layout_mode = 2
+text = "17.43"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=416331925]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="play" type="Button" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="play" type="Button" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1486917439]
 layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("1_fyqef")
 text = ""
 
-[node name="stop" type="Button" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="stop" type="Button" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1132616514]
 layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("1_fyqef")
 text = ""
 
-[node name="HSlider" type="HSlider" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="HSlider" type="HSlider" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1648930020]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 step = 0.1
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer"]
+[node name="VBoxContainer2" type="VBoxContainer" parent="Control/VBoxContainer/HBoxContainer" unique_id=1664920038]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
-layout_mode = 2
-text = "x[m]= "
-
-[node name="x" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=331380205]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
-layout_mode = 2
-text = "y[m]= "
-
-[node name="y" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
-layout_mode = 2
-
-[node name="Label3" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
-layout_mode = 2
-text = "vx[m/s]= "
-
-[node name="vx" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
-layout_mode = 2
-
-[node name="Label4" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
-layout_mode = 2
-text = "vy[m/s]= "
-
-[node name="vy" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
-layout_mode = 2
-
-[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2" unique_id=484729319]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label5" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.753511, 0, 0.00318683, 1)
-
-[node name="MenuButton" type="MenuButton" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2"]
-layout_mode = 2
-text = "Chose Mode"
-flat = false
-item_count = 2
-popup/item_0/text = "Start mode"
-popup/item_0/id = 0
-popup/item_1/text = "End mode"
-popup/item_1/id = 1
-
-[node name="VBoxContainer2" type="VBoxContainer" parent="Control/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-
-[node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2"]
-layout_mode = 2
-
-[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2"]
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2" unique_id=1933042710]
 layout_mode = 2
 text = "v0[m/s]= "
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2"]
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2" unique_id=814503783]
 layout_mode = 2
 text = "20"
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=1154952145]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer"]
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer" unique_id=453543323]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer"]
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1141388671]
 layout_mode = 2
 text = "x0[m]= "
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer"]
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1224276603]
 layout_mode = 2
 text = "0"
 
-[node name="VBoxContainer3" type="VBoxContainer" parent="Control/VBoxContainer/HBoxContainer"]
+[node name="VBoxContainer3" type="VBoxContainer" parent="Control/VBoxContainer/HBoxContainer" unique_id=827207454]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3"]
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3" unique_id=1242964027]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer"]
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer" unique_id=557456503]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer"]
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer" unique_id=1172261343]
 layout_mode = 2
 text = "a0= "
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer"]
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer" unique_id=739505876]
 layout_mode = 2
-text = "20"
+text = "-10"
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3"]
+[node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3" unique_id=2048107419]
 layout_mode = 2
 
-[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2"]
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2" unique_id=66244756]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2"]
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2" unique_id=1147659920]
 layout_mode = 2
 text = "y0[m]= "
 
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2"]
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2" unique_id=810060634]
 layout_mode = 2
 text = "0"
 
@@ -464,6 +477,8 @@ text = "0"
 [connection signal="text_submitted" from="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3/LineEdit" to="." method="_m_submitted"]
 [connection signal="focus_exited" from="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4/LineEdit" to="." method="_on_p_lift_edit_focus_exited"]
 [connection signal="text_submitted" from="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4/LineEdit" to="." method="_p_lift_submitted"]
+[connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/LineEdit" to="." method="_on_ohmega_focus_exited"]
+[connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/LineEdit" to="." method="_on_ohmega_submitted"]
 [connection signal="pressed" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/stop" to="." method="_on_stop_pressed"]
 [connection signal="drag_ended" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/HSlider" to="." method="_on_h_slider_drag_ended"]
