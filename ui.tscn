@@ -14,11 +14,12 @@ script/source = "extends CanvasLayer
 @onready var C_w_text: LineEdit = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer2/LineEdit
 @onready var m_text: LineEdit = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3/LineEdit
 @onready var p_luft_text: LineEdit = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4/LineEdit
-@onready var ohmega_text: LineEdit = $Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/LineEdit
-@onready var save: Button = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/Save
-@onready var load: Button = $Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/Load
-@onready var mode_switch: MenuButton = $Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/MenuButton
-@onready var info_lable: Label = $Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/Label5
+@onready var radus: LineEdit = $Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer5/LineEdit
+@onready var air_density: LineEdit = $Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer4/LineEdit
+@onready var shadow: LineEdit = $Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer4/LineEdit  ## m^2
+@onready var mass: LineEdit = $Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer3/LineEdit    ## kg
+@onready var angular_velocity: LineEdit = $Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer3/LineEdit  ## rad/s
+@onready var c_d: LineEdit = $Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer6/LineEdit
 
 var velosity0: float
 var angle0: float
@@ -26,48 +27,87 @@ var x0: float
 var y0: float
 var xin_old: float
 var yin_old: float
-var A
-var C_w
-var m
-var p_luft
-var ohmega
-var input_type: int
-var xend: float
+var C_w: float
+var A: float
+var m: float
+var p_luft: float
+var ohmega: float
+var radius_val: float
+var c_d_val: float
 
 signal time_changed(progress: float)
 signal angle0_change(a0: float)
 signal velocity0_change(v0: float)
+signal angular_change(ohmega: float)
 signal x0_change(x0: float)
 signal y0_change(y0: float)
-signal A_change(A: float)
 signal C_w_change(C_w: float)
+signal A_change(A: float)
 signal m_change(m: float)
 signal p_lift_change(p_lift: float)
-signal ohmega_change(ohmega: float)
-signal xend_change(xend: float)
+signal radius_change(radius: float)
+signal c_d_change(c_d: float)
 
 var playing: bool = false
 var controll_free: bool = true
 
-func  _ready() -> void:
-	if(float(velosity0_text.text)):
+
+func init() -> void:
+	if velosity0_text.text.is_valid_float():
 		velosity0 = float(velosity0_text.text)
-	if(float(angle0_text.text)):
+		velocity0_change.emit(velosity0)
+
+	if angle0_text.text.is_valid_float():
 		angle0 = deg_to_rad(float(angle0_text.text))
-	
-	mode_switch.get_popup().connect(\"id_pressed\", _on_mode_switch_id_pressed)
+		angle0_change.emit(angle0)
+
+	if xin_text.text.is_valid_float():
+		xin_old = float(xin_text.text)
+		x0_change.emit(xin_old)
+
+	if yin_text.text.is_valid_float():
+		yin_old = float(yin_text.text)
+		y0_change.emit(yin_old)
+
+	if radus.text.is_valid_float():
+		radius_val = float(radus.text)
+		radius_change.emit(radius_val)
+
+	if angular_velocity.text.is_valid_float():
+		ohmega = float(angular_velocity.text)
+		angular_change.emit(ohmega)
+
+	if shadow.text.is_valid_float():
+		A = float(shadow.text)
+		A_change.emit(A)
+
+	if mass.text.is_valid_float():
+		m = float(mass.text)
+		m_change.emit(m)
+
+	if air_density.text.is_valid_float():
+		p_luft = float(air_density.text)
+		p_lift_change.emit(p_luft)
+
+	if C_w_text.text.is_valid_float():
+		C_w = float(C_w_text.text)
+		C_w_change.emit(C_w)
+
+	if c_d.text.is_valid_float():
+		c_d_val = float(c_d.text)
+		c_d_change.emit(c_d_val)
 
 
 func _process(_delta: float) -> void:
-	if(Input.is_action_just_pressed(\"space\")):
+	if Input.is_action_just_pressed(\"space\"):
 		playing = not playing
 
 
-func _on_h_slider_value_changed(value: float) -> void:
+func _on_h_slider_value_changed(_value: float) -> void:
 	time_changed.emit(h_slider.value)
 
 
-func _on_h_slider_drag_ended(value_changed: bool) -> void:
+func _on_h_slider_drag_ended(_value_changed: bool) -> void:
 	controll_free = true
 
 
@@ -83,12 +123,8 @@ func _on_velocity_edit_focus_exited() -> void:
 
 func _v0_submitted(new_text: String) -> void:
 	if new_text.is_valid_float():
-		if input_type == 0:
-			velosity0 = float(new_text)
-			velocity0_change.emit(velosity0)
-		if input_type == 1:
-			xend = float(new_text)
-			xend_change.emit(xend)
+		velosity0 = float(new_text)
+		velocity0_change.emit(velosity0)
 
 
 func _on_angle_edit_focus_exited() -> void:
@@ -127,9 +163,21 @@ func _on_yin_edit_focus_exited() -> void:
 			_yin_submitted(yin_text.text)
 
 
+func _shadow_submitted(new_text: String) -> void:
+	if new_text.is_valid_float():
+		A = float(new_text)
+		A_change.emit(A)
+
+
+func _on_shadow_focus_exited() -> void:
+	if shadow.text.is_valid_float():
+		if float(shadow.text) != A:
+			_shadow_submitted(shadow.text)
+
+
 func _A_submitted(new_text: String) -> void:
 	if new_text.is_valid_float():
-		var A = float(new_text)
+		A = float(new_text)
 		A_change.emit(A)
 
 
@@ -141,13 +189,9 @@ func _on_A_edit_focus_exited() -> void:
 
 func _C_w_submitted(new_text: String) -> void:
 	if new_text.is_valid_float():
-		var C_w = float(new_text)
+		C_w = float(new_text)
 		C_w_change.emit(C_w)
 
-func _on_ohmega_submitted(new_text: String) -> void:
-	if new_text.is_valid_float():
-		var ohmega = float(new_text)
-		ohmega_change.emit(ohmega)
 
 func _on_C_w_edit_focus_exited() -> void:
 	if C_w_text.text.is_valid_float():
@@ -157,7 +201,7 @@ func _on_C_w_edit_focus_exited() -> void:
 
 func _m_submitted(new_text: String) -> void:
 	if new_text.is_valid_float():
-		var m = float(new_text)
+		m = float(new_text)
 		m_change.emit(m)
 
 
@@ -167,10 +211,22 @@ func _on_m_edit_focus_exited() -> void:
 			_m_submitted(m_text.text)
 
 
+func _air_density_submitted(new_text: String) -> void:
+	if new_text.is_valid_float():
+		p_luft = float(new_text)
+		p_lift_change.emit(p_luft)
+
+
+func _on_air_density_focus_exited() -> void:
+	if air_density.text.is_valid_float():
+		if float(air_density.text) != p_luft:
+			_air_density_submitted(air_density.text)
+
+
 func _p_lift_submitted(new_text: String) -> void:
 	if new_text.is_valid_float():
-		var p_lift = float(new_text)
-		p_lift_change.emit(p_lift)
+		p_luft = float(new_text)
+		p_lift_change.emit(p_luft)
 
 
 func _on_p_lift_edit_focus_exited() -> void:
@@ -178,10 +234,42 @@ func _on_p_lift_edit_focus_exited() -> void:
 		if float(p_luft_text.text) != p_luft:
 			_p_lift_submitted(p_luft_text.text)
 
-func _on_ohmega_focus_exited() -> void:
-	if ohmega_text.text.is_valid_float():
-		if float(ohmega_text.text) != ohmega:
-			_on_ohmega_submitted(ohmega_text.text)
+
+func _radius_submitted(new_text: String) -> void:
+	if new_text.is_valid_float():
+		radius_val = float(new_text)
+		radius_change.emit(radius_val)
+
+
+func _on_radius_focus_exited() -> void:
+	if radus.text.is_valid_float():
+		if float(radus.text) != radius_val:
+			_radius_submitted(radus.text)
+
+
+func _angular_submitted(new_text: String) -> void:
+	if new_text.is_valid_float():
+		ohmega = float(new_text)
+		angular_change.emit(ohmega)
+
+
+func _on_angular_focus_exited() -> void:
+	if angular_velocity.text.is_valid_float():
+		if float(angular_velocity.text) != ohmega:
+			_angular_submitted(angular_velocity.text)
+
+
+func _c_d_submitted(new_text: String) -> void:
+	if new_text.is_valid_float():
+		c_d_val = float(new_text)
+		c_d_change.emit(c_d_val)
+
+
+func _on_c_d_focus_exited() -> void:
+	if c_d.text.is_valid_float():
+		if float(c_d.text) != c_d_val:
+			_c_d_submitted(c_d.text)
+
 
 func _on_stop_pressed() -> void:
 	playing = false
@@ -191,33 +279,15 @@ func _on_play_pressed() -> void:
 	playing = true
 
 
-func set_progress(progress: float):
+func set_progress(progress: float) -> void:
 	h_slider.value = progress
 
 
-func set_ball_display(x:float,y:float,vx:float,vy:float):
-	$Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/x.text = str(x)
-	$Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/y.text = str(y)
-	$Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/vx.text = str(vx)
-	$Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/vy.text = str(vy)
-
-
-func _on_mode_switch_id_pressed(id: int) -> void:
-	match id:
-		0:
-			input_type = id
-			$Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2/Label.text = \"v0[m/s]= \"
-			$Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer/Label.text = \"x0[m]= \"
-			$Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer/Label.text = \"a0= \"
-			$Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2/Label.text = \"y0[m]= \"
-			velocity0_change.emit(velosity0)
-		1:
-			input_type = id
-			$Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2/Label.text = \"xend[m]= \"
-			$Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer/Label.text = \"x0[m]= \"
-			$Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer/Label.text = \"a0= \"
-			$Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2/Label.text = \"y0[m]= \"
-			xend_change.emit(xend)
+func set_ball_display(x: float, y: float, vx: float, vy: float) -> void:
+	$Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/x.text = str(x) + \"  \"
+	$Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/y.text = str(y) + \"  \"
+	$Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/vx.text = str(vx) + \"  \"
+	$Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/vy.text = str(vy) + \"  \"
 "
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=1670539819]
@@ -330,33 +400,37 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=520655424]
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=711082802]
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=116786517]
 layout_mode = 2
-text = "x[m]= "
+text = "x[m]="
 
 [node name="x" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1607747160]
 layout_mode = 2
 
 [node name="Label2" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=789851088]
 layout_mode = 2
-text = "y[m]= "
+text = "y[m]="
 
 [node name="y" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=261038081]
 layout_mode = 2
 
 [node name="Label3" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=287827208]
 layout_mode = 2
-text = "vx[m/s]= "
+text = "vx[m/s]="
 
 [node name="vx" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1945925122]
 layout_mode = 2
 
 [node name="Label4" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1671210139]
 layout_mode = 2
-text = "vy[m/s]= "
+text = "vy[m/s]="
 
 [node name="vy" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=1256109971]
 layout_mode = 2
@@ -373,17 +447,8 @@ theme_override_colors/font_color = Color(0.753511, 0, 0.00318683, 1)
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
 
-[node name="Label6" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=469418077]
-layout_mode = 2
-text = "ohmega[rad]"
-
-[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2" unique_id=2007840086]
-layout_mode = 2
-text = "17.43"
-
 [node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=416331925]
 layout_mode = 2
-size_flags_vertical = 3
 
 [node name="play" type="Button" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1486917439]
 layout_mode = 2
@@ -406,6 +471,70 @@ step = 0.1
 [node name="VBoxContainer2" type="VBoxContainer" parent="Control/VBoxContainer/HBoxContainer" unique_id=1664920038]
 layout_mode = 2
 
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=115685985]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HBoxContainer6" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=73853321]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer6" unique_id=1249514946]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer6" unique_id=930179874]
+layout_mode = 2
+text = "c_d= "
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer6" unique_id=522463802]
+layout_mode = 2
+text = "1.6"
+
+[node name="HBoxContainer5" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=2042754985]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer5" unique_id=1812406907]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer5" unique_id=685798359]
+layout_mode = 2
+text = "r[m]= "
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer5" unique_id=133726590]
+layout_mode = 2
+text = "0.40"
+
+[node name="HBoxContainer4" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=1425334539]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer4" unique_id=1114575879]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer4" unique_id=1427780363]
+layout_mode = 2
+text = "ρ[kg m/s^2]= "
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer4" unique_id=999577946]
+layout_mode = 2
+text = "1.21"
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=157513580]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer3" unique_id=747947278]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer3" unique_id=91221071]
+layout_mode = 2
+text = "m[g]= "
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer3" unique_id=641639355]
+layout_mode = 2
+text = "20"
+
 [node name="HBoxContainer2" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=331380205]
 layout_mode = 2
 
@@ -419,7 +548,7 @@ text = "v0[m/s]= "
 
 [node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2" unique_id=814503783]
 layout_mode = 2
-text = "20"
+text = "2"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=1154952145]
 layout_mode = 2
@@ -438,6 +567,55 @@ text = "0"
 
 [node name="VBoxContainer3" type="VBoxContainer" parent="Control/VBoxContainer/HBoxContainer" unique_id=827207454]
 layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3" unique_id=1525275833]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HBoxContainer5" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3" unique_id=2087825289]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer5" unique_id=1102549696]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer5" unique_id=1539769433]
+layout_mode = 2
+text = "c_w= "
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer5" unique_id=673935571]
+layout_mode = 2
+text = "0.82"
+
+[node name="HBoxContainer4" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3" unique_id=1410008177]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer4" unique_id=670369084]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer4" unique_id=184679131]
+layout_mode = 2
+text = "A[m^2]= "
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer4" unique_id=1294396125]
+layout_mode = 2
+text = "0.018"
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3" unique_id=2080905614]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer3" unique_id=533665250]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer3" unique_id=341290880]
+layout_mode = 2
+text = "ω(rad/s)"
+
+[node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer3" unique_id=458269323]
+layout_mode = 2
+text = "20"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3" unique_id=1242964027]
 layout_mode = 2
@@ -467,7 +645,7 @@ text = "y0[m]= "
 
 [node name="LineEdit" type="LineEdit" parent="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2" unique_id=810060634]
 layout_mode = 2
-text = "0"
+text = "10"
 
 [connection signal="focus_exited" from="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer/LineEdit" to="." method="_on_A_edit_focus_exited"]
 [connection signal="text_submitted" from="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer/LineEdit" to="." method="_A_submitted"]
@@ -477,17 +655,29 @@ text = "0"
 [connection signal="text_submitted" from="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer3/LineEdit" to="." method="_m_submitted"]
 [connection signal="focus_exited" from="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4/LineEdit" to="." method="_on_p_lift_edit_focus_exited"]
 [connection signal="text_submitted" from="Control/VBoxContainer/Control/HBoxContainer/VBoxContainer/HBoxContainer4/LineEdit" to="." method="_p_lift_submitted"]
-[connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/LineEdit" to="." method="_on_ohmega_focus_exited"]
-[connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer2/LineEdit" to="." method="_on_ohmega_submitted"]
 [connection signal="pressed" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/stop" to="." method="_on_stop_pressed"]
 [connection signal="drag_ended" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/HSlider" to="." method="_on_h_slider_drag_ended"]
 [connection signal="drag_started" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/HSlider" to="." method="_on_h_slider_drag_started"]
 [connection signal="value_changed" from="Control/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/HSlider" to="." method="_on_h_slider_value_changed"]
+[connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer6/LineEdit" to="." method="_on_c_d_focus_exited"]
+[connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer6/LineEdit" to="." method="_c_d_submitted"]
+[connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer5/LineEdit" to="." method="_on_radius_focus_exited"]
+[connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer5/LineEdit" to="." method="_radius_submitted"]
+[connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer4/LineEdit" to="." method="_on_air_density_focus_exited"]
+[connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer4/LineEdit" to="." method="_air_density_submitted"]
+[connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer3/LineEdit" to="." method="_on_m_edit_focus_exited"]
+[connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer3/LineEdit" to="." method="_m_submitted"]
 [connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2/LineEdit" to="." method="_on_velocity_edit_focus_exited"]
 [connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer2/LineEdit" to="." method="_v0_submitted"]
 [connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer/LineEdit" to="." method="_on_xin_edit_focus_exited"]
 [connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer/LineEdit" to="." method="_xin_submitted"]
+[connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer5/LineEdit" to="." method="_on_C_w_edit_focus_exited"]
+[connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer5/LineEdit" to="." method="_C_w_submitted"]
+[connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer4/LineEdit" to="." method="_on_A_edit_focus_exited"]
+[connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer4/LineEdit" to="." method="_A_submitted"]
+[connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer3/LineEdit" to="." method="_on_angular_focus_exited"]
+[connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer3/LineEdit" to="." method="_angular_submitted"]
 [connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer/LineEdit" to="." method="_on_angle_edit_focus_exited"]
 [connection signal="text_submitted" from="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer/LineEdit" to="." method="_a0_submitted"]
 [connection signal="focus_exited" from="Control/VBoxContainer/HBoxContainer/VBoxContainer3/HBoxContainer2/LineEdit" to="." method="_on_yin_edit_focus_exited"]

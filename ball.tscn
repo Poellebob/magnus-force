@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://ckomt6lcrb0bw"]
+[gd_scene format=3 uid="uid://ckomt6lcrb0bw"]
 
 [ext_resource type="Texture2D" uid="uid://63yqofearbuu" path="res://ball.png" id="1_x8fbi"]
 
@@ -9,15 +9,23 @@ var vx: float
 var vy: float
 var f_vind_y: float
 var f_find_x: float
+var angular_vel: float = 10
+@onready var sprite: Sprite2D = $Sprite2D
+
+func  _physics_process(delta: float) -> void:
+	sprite.rotation += angular_vel*delta
+
+func set_radius(r: float):
+	sprite.scale = Vector2.ONE * 1/(r)/400
 "
 
-[node name="Ball" type="Node2D"]
+[node name="Ball" type="Node2D" unique_id=2132187855]
 script = SubResource("GDScript_x8fbi")
 
-[node name="TextureRect" type="TextureRect" parent="."]
-offset_left = -8.0
-offset_top = -8.0
-offset_right = 8.0
-offset_bottom = 8.0
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1939208197]
+zoom = Vector2(11.43, 11.43)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2075241479]
+position = Vector2(8.731331e-06, -5.543232e-06)
+scale = Vector2(0.0029542358, 0.002954226)
 texture = ExtResource("1_x8fbi")
-expand_mode = 3

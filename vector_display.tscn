@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://k1ko76sayurq"]
+
+[sub_resource type="GDScript" id="GDScript_8xoe2"]
+script/source = "class_name VectorDisplay
+extends Node2D
+
+@onready var arrow: Node2D = $arrow
+@onready var label: Label = $Label
+
+func set_cords(x: float, y: float):
+	arrow.rotation = atan(y/x)
+	arrow.set_length(sqrt(x**2+y**2))
+	label.position = Vector2(x,y)
+	label.text = name + \" x: \" + str(x) + \"  y: \" + str(y)
+"
+
+[sub_resource type="GDScript" id="GDScript_wnije"]
+script/source = "extends Node2D
+
+@onready var color_rect: ColorRect = $ColorRect
+@onready var node_2d: Node2D = $Node2D
+
+func set_length(l: float):
+	color_rect.size.x = l
+	node_2d.position.x = l
+	if l >= 0:  node_2d.scale.x = 1
+	else:       node_2d.scale.x = -1
+	
+"
+
+[sub_resource type="LabelSettings" id="LabelSettings_8xoe2"]
+font_size = 36
+
+[node name="vector_display" type="Node2D" unique_id=1157255866]
+script = SubResource("GDScript_8xoe2")
+
+[node name="arrow" type="Node2D" parent="." unique_id=192955108]
+script = SubResource("GDScript_wnije")
+
+[node name="ColorRect" type="ColorRect" parent="arrow" unique_id=729429772]
+offset_top = -1.0
+offset_right = 94.0
+offset_bottom = 1.0
+
+[node name="Node2D" type="Node2D" parent="arrow" unique_id=2097457946]
+position = Vector2(94, 0)
+
+[node name="ColorRect2" type="ColorRect" parent="arrow/Node2D" unique_id=1733437200]
+offset_left = 2.4144645
+offset_top = 0.00025113425
+offset_right = 6.6574607
+offset_bottom = 2.000251
+rotation = -0.7853982
+scale = Vector2(-1, -1)
+
+[node name="ColorRect3" type="ColorRect" parent="arrow/Node2D" unique_id=1764054438]
+offset_left = 2.4144645
+offset_top = 0.00025113425
+offset_right = 6.6574607
+offset_bottom = 2.000251
+rotation = 0.7853982
+scale = Vector2(-1, 1)
+
+[node name="Label" type="Label" parent="." unique_id=436682404]
+offset_left = 102.0
+offset_right = 142.0
+offset_bottom = 23.0
+scale = Vector2(0.11, 0.11)
+text = "x:0   y:0"
+label_settings = SubResource("LabelSettings_8xoe2")
