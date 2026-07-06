@@ -130,7 +130,7 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	var current_mouse_position = get_viewport().get_mouse_position()
 
-	if Input.is_action_pressed(\"mouse_left\") and ui.controll_free:
+	if Input.is_action_pressed(\"mouse_middle\") and ui.controll_free:
 		var mouse_movement = current_mouse_position - previous_mouse_position
 		camera.position -= mouse_movement / camera.zoom
 
